@@ -615,9 +615,9 @@
 
       async function searchOpenAlex(keywordQuery) {
         try {
-          const url = "https://api.openalex.org/works?per-page=3&search=" + encodeURIComponent(keywordQuery);
-          const res = await fetch(url);
-          if (!res.ok) return [];
+          const detail = item.abstract ? "<br><span class=\"text-slate-300 text-xs\">" + escapeHtml(item.abstract) + "</span>" : "";
+blocks.push("<p>• <strong>" + escapeHtml(item.title) + "</strong>" + meta +
+  " <span class=\"text-indigo-300 font-medium\">[" + idx + "]</span>" + detail + "</p>");
           const data = await res.json();
           const list = (data && data.results) ? data.results : [];
           const keywords = keywordQuery.toLowerCase().split(/\s+/).filter(function (w) { return w.length >= 2; });
