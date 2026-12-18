@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Chatbot - Trợ lý Tìm kiếm Thông tin</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
+  <div class="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <header class="mb-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <div class="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-300">
+          <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+          Coze Chat SDK · v0.0.3
+        </div>
+        <h1 class="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+          AI Chatbot Tìm kiếm
+        </h1>
+        <p class="mt-2 text-sm text-slate-400">
+          Trợ lý AI tìm kiếm thông tin đa nguồn (Web, Wikipedia, Google Scholar, Hình ảnh &amp; Video) — tạo bởi tài khoản <span class="font-semibold text-indigo-300">userwSqrUZ</span>.
+        </p>
+      </div>
+      <button
+        id="launchChatBtn"
+        type="button"
+        class="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+      >
+        Khởi chạy khung chat AI
+      </button>
+    </header>
+
+    <!-- Status / Toast -->
+    <div id="statusBanner" class="mb-6 hidden rounded-xl border px-4 py-3 text-sm"></div>
+
+    <!-- Main Grid -->
+    <div class="grid gap-6 md:grid-cols-2">
+      <!-- Token Config Card -->
+      <section class="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
+        <h2 class="text-lg font-semibold text-white">1. Kết nối Coze Token</h2>
+        <p class="mt-1 text-sm text-slate-400">
+          Nhập Personal Access Token (<code class="rounded bg-slate-800 px-1.5 py-0.5 text-xs text-indigo-300">pat_...</code>) từ Coze để kích hoạt khung chat ngay trên trang này.
+        </p>
+
+        <form id="tokenForm" class="mt-4 space-y-3">
+          <div>
+            <label for="tokenInput" class="block text-xs font-medium text-slate-300">
+              Coze Personal Access Token
+            </label>
+            <input
+              id="tokenInput"
+              type="password"
+              placeholder="pat_************************"
+              class="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            />
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button
+              type="submit"
+              class="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-500"
+            >
+              Lưu &amp; Kích hoạt
+            </button>
+            <button
+              id="clearTokenBtn"
+              type="button"
+              class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-700"
+            >
+              Xóa token
+            </button>
+          </div>
+        </form>
+
+        <div class="mt-5 rounded-xl border border-slate-800 bg-slate-950/70 p-3.5 text-xs text-slate-400 space-y-1">
+          <div><span class="font-medium text-slate-300">App ID:</span> 7717584186656440325</div>
+          <div><span class="font-medium text-slate-300">Workflow ID:</span> 7719877457459118085</div>
+          <div><span class="font-medium text-slate-300">Trạng thái SDK:</span> <span id="sdkStatus" class="text-amber-300">Chờ cấu hình token</span></div>
+        </div>
+      </section>
+
+      <!-- Netlify Deploy Guide Card -->
+      <section class="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
+        <h2 class="text-lg font-semibold text-white">2. Đưa lên Internet với Netlify</h2>
+        <p class="mt-1 text-sm text-slate-400">
+          Trang HTML này đã đóng gói sẵn Coze Web SDK. Để xuất bản lên tên miền công khai miễn phí:
+        </p>
+
+        <ol class="mt-4 space-y-3 text-sm text-slate-300">
+          <li class="flex gap-3">
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-500/20 text-xs font-semibold text-indigo-300">1</span>
+            <span>Tải file <code class="rounded bg-slate-800 px-1.5 py-0.5 text-xs text-slate-200">index.html</code> này về máy và thay <code class="rounded bg-slate-800 px-1.5 py-0.5 text-xs text-amber-300">pat_********</code> bằng token Coze thật của bạn (hoặc nhập trực tiếp sau khi đăng).</span>
+          </li>
+          <li class="flex gap-3">
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-500/20 text-xs font-semibold text-indigo-300">2</span>
+            <span>Đặt file <code class="rounded bg-slate-800 px-1.5 py-0.5 text-xs text-slate-200">index.html</code> vào một thư mục riêng.</span>
+          </li>
+          <li class="flex gap-3">
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-500/20 text-xs font-semibold text-indigo-300">3</span>
+            <span>Mở <strong>Netlify Drop</strong> (<code class="rounded bg-slate-800 px-1.5 py-0.5 text-xs text-indigo-300">app.netlify.com/drop</code>) và kéo-thả thư mục đó vào để nhận link website <code class="rounded bg-slate-800 px-1.5 py-0.5 text-xs text-emerald-300">.netlify.app</code> ngay lập tức.</span>
+          </li>
+        </ol>
+      </section>
+    </div>
+
+    <!-- Capabilities -->
+    <section class="mt-6 rounded-2xl border border-slate-800 bg-slate-900/50 p-6">
+      <h2 class="text-base font-semibold text-white">Khả năng của trợ lý AI</h2>
+      <div class="mt-4 grid gap-3 sm:grid-cols-3">
+        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
+          <div class="text-sm font-medium text-indigo-300">Tìm kiếm Web &amp; Wiki</div>
+          <p class="mt-1 text-xs text-slate-400">Tổng hợp thông tin thời sự, kiến thức phổ thông kèm nguồn trích dẫn.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
+          <div class="text-sm font-medium text-indigo-300">Tài liệu Học thuật</div>
+          <p class="mt-1 text-xs text-slate-400">Tra cứu bài báo, nghiên cứu khoa học qua Google Scholar.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
+          <div class="text-sm font-medium text-indigo-300">Đa phương tiện</div>
+          <p class="mt-1 text-xs text-slate-400">Hỗ trợ tìm kiếm hình ảnh, video và nhận diện thông tin người tạo.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const DEFAULT_TOKEN = "pat_********";
+      const APP_ID = "7717584186656440325";
+      const WORKFLOW_ID = "7719877457459118085";
+      const SDK_URL = "https://sf-cdn.coze.com/obj/unpkg-va/flow-platform/chat-app-sdk/1.2.0-beta.6/libs/oversea/index.js";
+      const STORAGE_KEY = "coze_pat_token";
+
+      const tokenInput = document.getElementById("tokenInput");
+      const tokenForm = document.getElementById("tokenForm");
+      const clearTokenBtn = document.getElementById("clearTokenBtn");
+      const launchChatBtn = document.getElementById("launchChatBtn");
+      const statusBanner = document.getElementById("statusBanner");
+      const sdkStatus = document.getElementById("sdkStatus");
+
+      let sdkLoaded = false;
+      let chatClient = null;
+
+      function getSavedToken() {
+        try {
+          return localStorage.getItem(STORAGE_KEY) || "";
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function saveToken(val) {
+        try {
+          if (val) {
+            localStorage.setItem(STORAGE_KEY, val);
+          } else {
+            localStorage.removeItem(STORAGE_KEY);
+          }
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+      }
+
+      function showStatus(message, type) {
+        statusBanner.textContent = message;
+        statusBanner.className = "mb-6 rounded-xl border px-4 py-3 text-sm";
+        if (type === "error") {
+          statusBanner.classList.add("border-rose-500/40", "bg-rose-500/10", "text-rose-200");
+        } else if (type === "success") {
+          statusBanner.classList.add("border-emerald-500/40", "bg-emerald-500/10", "text-emerald-200");
+        } else {
+          statusBanner.classList.add("border-amber-500/40", "bg-amber-500/10", "text-amber-200");
+        }
+      }
+
+      function initCozeSdk(token) {
+        const activeToken = token && token !== DEFAULT_TOKEN ? token : "";
+        if (!activeToken) {
+          sdkStatus.textContent = "Chờ cấu hình token";
+          sdkStatus.className = "text-amber-300";
+          showStatus("Vui lòng nhập Coze Personal Access Token (pat_...) để khởi chạy khung chat.", "warning");
+          return;
+        }
+
+        function mountClient() {
+          try {
+            if (!window.CozeWebSDK) {
+              throw new Error("CozeWebSDK chưa sẵn sàng.");
+            }
+            chatClient = new window.CozeWebSDK.WebChatClient({
+              config: {
+                type: "app",
+                appInfo: {
+                  appId: APP_ID,
+                  workflowId: WORKFLOW_ID
+                }
+              },
+              auth: {
+                type: "token",
+                token: activeToken,
+                onRefreshToken: function () {
+                  return activeToken;
+                }
+              }
+            });
+            sdkStatus.textContent = "Đã kết nối (góc dưới bên phải)";
+            sdkStatus.className = "text-emerald-400";
+            showStatus("Khung chat Coze AI đã sẵn sàng ở góc dưới bên phải màn hình.", "success");
+          } catch (err) {
+            sdkStatus.textContent = "Lỗi khởi tạo";
+            sdkStatus.className = "text-rose-400";
+            showStatus("Không thể khởi tạo Coze Web SDK: " + (err && err.message ? err.message : "Lỗi không xác định"), "error");
+          }
+        }
+
+        if (sdkLoaded && window.CozeWebSDK) {
+          mountClient();
+          return;
+        }
+
+        const script = document.createElement("script");
+        script.src = SDK_URL;
+        script.onload = function () {
+          sdkLoaded = true;
+          mountClient();
+        };
+        script.onerror = function () {
+          sdkStatus.textContent = "Không tải được SDK";
+          sdkStatus.className = "text-rose-400";
+          showStatus("Không thể tải Coze Web SDK từ CDN. Kiểm tra kết nối mạng và thử lại.", "error");
+        };
+        document.head.appendChild(script);
+      }
+
+      tokenForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const val = tokenInput.value.trim();
+        if (!val) {
+          showStatus("Vui lòng nhập token hợp lệ trước khi lưu.", "error");
+          return;
+        }
+        saveToken(val);
+        initCozeSdk(val);
+      });
+
+      clearTokenBtn.addEventListener("click", function () {
+        tokenInput.value = "";
+        saveToken("");
+        sdkStatus.textContent = "Đã xóa token";
+        sdkStatus.className = "text-amber-300";
+        showStatus("Đã xóa token đã lưu.", "warning");
+      });
+
+      launchChatBtn.addEventListener("click", function () {
+        const val = tokenInput.value.trim() || getSavedToken() || DEFAULT_TOKEN;
+        initCozeSdk(val);
+      });
+
+      const initialToken = getSavedToken() || (DEFAULT_TOKEN !== "pat_********" ? DEFAULT_TOKEN : "");
+      if (initialToken) {
+        tokenInput.value = initialToken;
+        initCozeSdk(initialToken);
+      }
+    })();
+  </script>
+</body>
+</html>
